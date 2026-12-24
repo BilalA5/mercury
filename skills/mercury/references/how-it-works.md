@@ -13,10 +13,10 @@ The rainbow sheen is a thin film, like oil on water. Its colour comes from the i
 ## Shape
 
 - **Outline**: a tube along a rounded box or an ellipse. The distance travelled round it decides its thickness, which gives pours, progress and the running bead. The ends are true round caps.
-- **Solid**: a rounded edge up to a nearly flat top. Behind text the top tilts to face the large lamp and nearly stops moving.
+- **Solid**: a rounded edge up to a nearly flat top. The runtime measures where the words are. Under them the top turns to face the white wall and nearly stops moving; away from them it is free to sweep from black to white.
 - **Pool**: up to six rounded boxes joined with a smooth minimum. Each drags a slower copy on a spring, so a moving bead stretches and snaps back.
 
-The surface is bent by a folded sine field, and by rings and a swell from the pointer.
+Polished faces are tilted by a slow wave that travels along them, so whole areas pass from the white wall to the black room and back, with long folds creasing the change. Chrome keeps a black hairline at its rim. The surface is also bent by a folded sine field, and by rings and a swell from the pointer.
 
 ## What is physical and what is styled
 

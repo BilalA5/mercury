@@ -37,13 +37,13 @@ const checks = {
       return out;
     });
     await p.addStyleTag({ content: '[data-mercury], [data-mercury] * { color: transparent !important; transition: none !important }' }); const all = [];
-    for (let k = 0; k < 4; k++) {
-      await p.evaluate(() => { metal.time += 2.7; }); await p.waitForTimeout(120);
+    for (let k = 0; k < 8; k++) {
+      await p.evaluate(() => { metal.time += 1.9; }); await p.waitForTimeout(120);
       for (const t of texts) { const d = await pixels(p, await p.screenshot({ clip: t })), L = []; for (let i = 0; i < d.length; i += 4) L.push(lum(d[i], d[i + 1], d[i + 2])); L.sort((a, b) => a - b);
         const ink = lum(...t.ink), bg = ink > 0.4 ? L[Math.floor(L.length * 0.95)] : L[Math.floor(L.length * 0.05)]; all.push({ text: t.text, need: t.big ? 3 : 4.5, ratio: (Math.max(ink, bg) + 0.05) / (Math.min(ink, bg) + 0.05) }); }
     }
     const low = all.sort((a, b) => a.ratio / a.need - b.ratio / b.need)[0], bad = all.filter((r) => r.ratio < r.need).length;
-    say(!bad, 'contrast', low ? `lowest ${low.ratio.toFixed(2)} on "${low.text}" (needs ${low.need}), 4 moments, ${all.length} readings${bad ? `, ${bad} too low` : ''}` : 'no text on metal'); await p.close();
+    say(!bad, 'contrast', low ? `lowest ${low.ratio.toFixed(2)} on "${low.text}" (needs ${low.need}), 8 moments, ${all.length} readings${bad ? `, ${bad} too low` : ''}` : 'no text on metal'); await p.close();
   },
   async rests() { const p = await open(); const r = await p.evaluate(async () => { const wait = (ms) => new Promise((f) => setTimeout(f, ms)); const a = metal.frames; await wait(1000); const idle = metal.frames - a; for (const i of metal.items.values()) i.el.style.display = 'none'; await wait(900); const b = metal.frames; await wait(800); return { idle, hidden: metal.frames - b, awake: metal.stats().awake }; }); say(r.idle <= 34 || (await p.locator('[aria-busy=true]').count()) > 0, 'idle rate', `${r.idle} redraws a second at rest`); say(!r.hidden && !r.awake, 'sleeps', `${r.hidden} redraws once nothing is visible`); await p.close(); },
   async fallback() { const p = await open({}, (url.includes('?') ? '&' : '?') + 'fallback'); const s = await p.evaluate(() => ({ a: metal.active, c: document.querySelectorAll('.mercury-canvas').length, f: [...document.querySelectorAll('[data-mercury]')].every((e) => e.dataset.mercuryState === 'css') })); say(!s.a && !s.c && s.f, 'fallback', 'painted CSS gradient, no canvas'); await p.close(); },

@@ -39,14 +39,15 @@ vec3 studio(vec3 r) {
     c += vec3(2.6, 2.7, 3.2) * lamp(r, vec3(-0.7, -1.0, 0.3), vec2(0.7, 0.10), 0.06);
     return c;
   }
-  // chrome: white lamps against black flags, which is what makes metal read as metal
-  vec3 c = mix(vec3(0.34, 0.35, 0.37), vec3(0.70, 0.74, 0.80), smoothstep(-0.9, 0.9, up));
-  c *= 1.0 - 0.985 * smoothstep(-0.52, -0.34, up) * (1.0 - smoothstep(-0.16, -0.02, up));  // the dark horizon
-  c *= 1.0 - 0.93 * lamp(r, vec3(0.75, 0.62, 0.55), vec2(0.26, 0.55), 0.07);       // a black flag
-  c += vec3(3.4, 3.45, 3.55) * lamp(r, vec3(-0.45, 1.0, 0.75), vec2(0.8, 0.30), 0.05);
-  c += vec3(1.12, 1.12, 1.13) * lamp(r, vec3(0.0, 0.30, 1.0), vec2(1.3, 0.34), 0.30);
-  c += vec3(2.3, 2.45, 2.7) * lamp(r, vec3(1.0, -0.05, 0.42), vec2(0.13, 1.2), 0.05);
-  c += vec3(1.7, 1.7, 1.75) * lamp(r, vec3(-0.5, -1.0, 0.55), vec2(0.9, 0.15), 0.06);
+  // chrome: a black room with one huge white wall and a few strips. No greys to hide in, which is what makes it look wet
+  vec3 c = vec3(0.0015);
+  float wall = dot(r, normalize(vec3(-0.62, 0.74, 0.28)));
+  c += vec3(1.75) * smoothstep(0.10, 0.36, wall) * (1.0 - 0.50 * smoothstep(0.62, 0.84, wall));
+  c += vec3(0.75) * smoothstep(0.90, 0.985, wall);
+  c += vec3(2.1) * lamp(r, vec3(0.85, -0.30, 0.42), vec2(0.05, 1.0), 0.05);
+  c += vec3(0.34) * lamp(r, vec3(0.55, -0.55, 0.62), vec2(0.30, 0.10), 0.12);
+  c += vec3(2.2) * lamp(r, vec3(0.30, -1.0, 0.10), vec2(1.2, 0.09), 0.05);
+  c += vec3(1.3) * lamp(r, vec3(0.9, 0.75, -0.05), vec2(0.9, 0.09), 0.06);
   return c;
 }
 void main() {
@@ -64,7 +65,7 @@ void main() {
   }
   vec3 c = sum / w * uExposure;
   c = c * (1.0 + c * 0.12) / (1.0 + c * 0.55);                                // roll the lamps off before they clip
-  o = vec4(c, page / w);
+  o = vec4(c, page / w * (uStudio == 0 ? 0.12 : 1.0));                        // chrome keeps a black hairline at its rim instead of the page
 }`;
 
 export const VERT = `#version 300 es
@@ -87,7 +88,8 @@ uniform int uForm;                 // 0 outline, 1 solid, 2 pool
 uniform float uRadius, uWidth, uBezel; uniform bool uOval; uniform float uHug;
 uniform int uCount; uniform vec4 uDrop[MAX]; uniform float uDropR[MAX]; uniform float uFuse;
 uniform vec3 uF0, uPage, uFace;    // the colours the metal picks up from the interface, linear
-uniform float uFlow, uGrain, uFringe, uFilm, uShadow, uGlow, uTurn, uAlpha, uCalm;
+uniform float uFlow, uGrain, uFringe, uFilm, uShadow, uGlow, uTurn, uAlpha, uCalm, uSweep;
+uniform vec4 uLabel;               // where the text sits: centre, half size
 uniform vec4 uArc;                 // start and length along the outline in px, how closed 0..1, bead at the head
 uniform vec2 uBusy;                // amount, position 0..1
 uniform vec4 uPointer;             // x, y, strength, reach
@@ -120,6 +122,14 @@ vec2 swirl(vec2 p, float t) {
   p += 0.75 * sin(p.yx * 1.25 + vec2(t * 0.9, -t * 0.7) + uSeed);
   p += 0.45 * sin(p.yx * 2.30 + vec2(-t * 0.6, t * 1.1));
   return vec2(sin(p.x + 0.7 * p.y), cos(p.y - 0.6 * p.x));
+}
+// Broad zones of light that travel across a polished face, creased by long folds lying on a slant.
+vec2 sweep(vec2 p, float t, float len) {
+  vec2 q = vec2(0.86 * p.x + 0.50 * p.y, -0.50 * p.x + 0.86 * p.y) / max(uGrain, 1.0);
+  float fold = sin(q.x * 0.55 + 0.9 * sin(q.y * 0.42 + t * 0.6 + uSeed) + t * 0.35), crease = sin(q.x * 1.45 + 1.6 * fold + 0.5 * q.y - t * 0.5);
+  crease *= crease * crease;
+  float a = 6.2831853 * dot(p, vec2(0.80, 0.42)) / len + 1.15 * fold + 0.55 * crease - t * 1.5 + uSeed * 2.0;
+  return vec2(cos(a), -sin(a)) * (0.44 + 0.10 * crease);
 }
 // Distance travelled clockwise around the outline from the top middle, and the full length.
 vec2 along(vec2 p) {
@@ -165,14 +175,19 @@ void main() {
     e /= sqrt(1.0 + slope * slope); e -= 0.5 * (1.0 - smoothstep(0.1, 0.5, h));
     slope += 0.10 * uFlow * w.y;
     vec2 T = vec2(-N.y, N.x), t = vec2(past, up) / max(h, 0.02); t /= max(1.0, length(t)); dome = sqrt(max(0.0, 1.0 - dot(t, t)));
-    lat = N * t.y + T * (t.x - slope) + ringDir * 0.35 + uFlow * 0.40 * swirl(q * 0.55 + 4.0, uTime * 0.8) * (0.35 + 0.65 * dome);
+    float flatTop = uSweep * smoothstep(6.0, 14.0, uWidth), m2 = dot(t, t);        // wide bands are polished flat, with the bend kept to the rim
+    lat = (N * t.y + T * t.x) * mix(1.0, m2 * m2, flatTop) - T * slope + ringDir * 0.35 + uFlow * 0.40 * (1.0 - 0.8 * uSweep) * swirl(q * 0.55 + 4.0, uTime * 0.8) * (0.35 + 0.65 * dome);
+    lat += uSweep * 1.15 * sweep(vP, uTime, max(90.0, 0.62 * (uSize.x + uSize.y))) * (0.45 + 0.55 * dome);
     vec3 n = normalize(vec3(lat, dome + 0.02)); lat = n.xy;
   } else {
     float grow = near * 1.2; d += grow; e = d;
+    vec2 lb = abs(vP - uLabel.xy) - uLabel.zw; float calm = uCalm * (1.0 - smoothstep(0.0, 62.0, length(max(lb, 0.0) * vec2(1.0, 0.4))));
     float u = clamp(1.0 - d / uBezel, 0.0, 1.0); dome = sqrt(max(0.0, 1.0 - u * u * u * u));
     vec2 w = swirl(vP / max(uGrain, 1.0), uTime);
-    lat = N * u * u + uFlow * 0.19 * w * (0.35 + 0.65 * dome) * (1.0 - 0.84 * uCalm * dome) + ringDir * 0.5 - to / uPointer.w * near * 0.55 * (1.0 - 0.7 * uCalm);
-    lat.y += 0.13 * (vP.y / uSize.y * 2.0 - 1.0) * dome - 0.09 * uCalm * dome;                                              // behind a label, face the big lamp and hold still
+    lat = N * u * u + uFlow * 0.19 * (1.0 - 0.75 * uSweep) * w * (0.35 + 0.65 * dome) * (1.0 - 0.84 * calm * dome) + ringDir * 0.5 - to / uPointer.w * near * 0.55 * (1.0 - 0.7 * calm);
+    lat.y += 0.13 * (vP.y / uSize.y * 2.0 - 1.0) * dome - 0.09 * calm * dome;
+    vec2 rest = vec2(-0.30, -0.36) + 0.05 * w;                                  // facing the white wall
+    lat += uSweep * dome * mix(sweep(vP, uTime, clamp(uSize.x * 0.62, 60.0, 300.0)), rest, calm);                                              // behind a label, face the big lamp and hold still
     vec3 n = normalize(vec3(lat, max(dome, 0.02))); lat = n.xy;
   }
   float cs = cos(uTurn), sn = sin(uTurn); vec2 k = mat2(cs, sn, -sn, cs) * lat;
@@ -193,9 +208,9 @@ void main() {
     if (uForm == 0) { vec2 q = vP / uSize - 0.5; thick += (1.0 - wide) * (0.90 * q.x - 0.65 * q.y); }   // so they change along their length instead
     vec3 film = 0.5 + 0.5 * cos(6.2831853 * (thick * vec3(1.0, 1.20, 1.46) + vec3(0.0, 0.02, 0.06)));
     film /= max(dot(film, vec3(0.2126, 0.7152, 0.0722)), 0.22);                // colour without changing how bright it is
-    float keep = 1.0 - 0.72 * uCalm * dome;                                    // paler behind a label
+    float keep = 1.0 - 0.72 * uCalm * (uForm == 0 ? 0.0 : dome);                                    // paler behind a label
     float l = dot(metal, vec3(0.2126, 0.7152, 0.0722));
-    metal = mix(metal, metal * film, uFilm * keep * (1.0 - 0.6 * smoothstep(0.70, 1.0, l)) * max(1.0 - wide, 0.35 + 0.65 * smoothstep(0.02, 0.6, slant))) + uFilm * keep * 0.05 * film * smoothstep(0.1, 0.8, slant) * (1.0 - l);
+    metal = mix(metal, metal * film, uFilm * keep * (1.0 - 0.6 * smoothstep(0.70, 1.0, l)) * max(1.0 - wide, 0.35 + 0.65 * smoothstep(0.02, 0.6, slant))) + uFilm * keep * 0.05 * film * smoothstep(0.1, 0.8, slant) * (1.0 - l) * (1.0 - uSweep);
     metal = max(metal, 0.0);
   }
   // Edges lean away from the reader and show the interface: the page outside, the button's own face inside.

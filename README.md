@@ -12,7 +12,7 @@ Then ask your agent: `/mercury give the send button a chrome outline`
 
 | Metal | What it is |
 |---|---|
-| `chrome` | classic liquid metal with a rainbow sheen |
+| `chrome` | classic liquid metal, black and white |
 | `midas` | molten gold |
 | `onyx` | black liquid metal, like an oil slick |
 

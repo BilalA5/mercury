@@ -1,6 +1,6 @@
 ---
 name: mercury
-description: Put liquid metal on real interface controls - buttons, inputs, toggles, sliders, tabs, progress rings and loaders whose outline or body is flowing, iridescent mercury. Three metals, chrome (classic liquid metal), midas (molten gold) and onyx (black liquid metal). Ships a tested zero-dependency WebGL2 runtime that lights each metal once and looks it up, with one context for the whole page. Outlines pour in from where you click, gather into a running bead while loading, swell towards the pointer and reflect the colours of the interface around them. Use for /mercury, "liquid metal", "chrome button", "metallic border", "molten gold UI", "liquid chrome outline", "mercury outline", "iridescent metal", "holographic chrome", "gold ring button", or when a gradient border looks fake and should look like metal.
+description: Put liquid metal on real interface controls - buttons, inputs, toggles, sliders, tabs, progress rings and loaders whose outline or body is flowing mercury. Three metals, chrome (classic liquid metal), midas (molten gold) and onyx (black liquid metal). Ships a tested zero-dependency WebGL2 runtime that lights each metal once and looks it up, with one context for the whole page. Outlines pour in from where you click, gather into a running bead while loading, swell towards the pointer and reflect the colours of the interface around them. Use for /mercury, "liquid metal", "chrome button", "metallic border", "molten gold UI", "liquid chrome outline", "mercury outline", "iridescent metal", "holographic chrome", "gold ring button", or when a gradient border looks fake and should look like metal.
 ---
 
 # Mercury
@@ -21,8 +21,8 @@ Metal is jewellery. It marks the one thing to press, or the part that moves.
 
 | metal | reads as | best on |
 |---|---|---|
-| `chrome` | classic liquid metal: white lamps, black bands, a pearl rainbow | dark or mid-tone faces. On white, give it a dark button face or 5 px and up |
-| `midas` | molten gold, slower and heavier, with a trace of colour | deep green, oxblood, near-black, cream |
+| `chrome` | classic liquid metal: ink black and clean white zones sweeping along it, almost no colour | dark or mid-tone faces. On white, give it a dark button face or 5 px and up |
+| `midas` | molten gold, slower and heavier, with a trace of rainbow | deep green, oxblood, near-black, cream |
 | `onyx` | black liquid metal with an oil-slick sheen | light and coloured pages. It disappears on black |
 
 ## 2. Add it
@@ -67,7 +67,7 @@ The runtime sets `position: relative` and `isolation: isolate`. If the element m
 
 Working versions of all of these are in `examples/`.
 
-The rainbow is on by default. Use `{"iridescence":0,"fringe":0}` for plain metal in a sober product.
+Rainbow is a setting on every metal. Chrome is nearly neutral by default: add `{"iridescence":0.75,"fringe":1}` for rainbow chrome. `{"iridescence":0,"fringe":0}` turns it off.
 
 ## 4. Keep it readable and quick
 
@@ -87,9 +87,9 @@ node $SKILL/scripts/check.mjs http://127.0.0.1:4178/page.html
 node $SKILL/scripts/shot.mjs http://127.0.0.1:4178/page.html out.png --size 1440x900
 ```
 
-It covers drawing, sleeping when out of sight, contrast measured from rendered pixels at four moments, the CSS fallback, reduced motion, a lost GPU context, 390 px, and time per redraw. For the fallback check, pass `forceFallback: location.search.includes('fallback')`.
+It covers drawing, sleeping when out of sight, contrast measured from rendered pixels at eight moments, the CSS fallback, reduced motion, a lost GPU context, 390 px, and time per redraw. For the fallback check, pass `forceFallback: location.search.includes('fallback')`.
 
-**Then look at the screenshot, zoomed in.** You should see near-black and near-white side by side in chrome, orange and blue where they meet, brown shadows and pale highlights in gold, an outline that is thicker in some places than others, and a soft shadow under it. If it looks like a flat grey or yellow line, it is too thin or the face behind it is too close in tone.
+**Then look at the screenshot, zoomed in.** You should see near-black and near-white side by side in chrome, a dark hairline at its edge, brown shadows and pale highlights in gold, an outline that is thicker in some places than others, and a soft shadow under it. If it looks like a flat grey or yellow line, it is too thin or the face behind it is too close in tone.
 
 ## Limits, to state plainly
 

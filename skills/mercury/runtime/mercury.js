@@ -15,9 +15,9 @@ import { BAKE_VERT, BAKE, VERT, METAL } from './shaders.js';
 
 /** Lengths in CSS px. See references/materials.md for what each one does to the picture. */
 export const PROFILES = {
-  chrome: { studio: 0, f0: [0.80, 0.81, 0.83], rough: 0.10, exposure: 1.0, width: 3.5, bezel: 16, flow: 1, speed: 0.55, grain: 26, fringe: 1, iridescence: 0.75, shadow: 0.34, glow: 0.02 },
-  midas:  { studio: 1, f0: [1.0, 0.60, 0.16], rough: 0.20, exposure: 1.12, width: 4, bezel: 18, flow: 1.1, speed: 0.34, grain: 34, fringe: 0.7, iridescence: 0.4, shadow: 0.34, glow: 0.055 },
-  onyx:   { studio: 2, f0: [0.075, 0.08, 0.092], rough: 0.09, exposure: 1.0, width: 4, bezel: 16, flow: 1, speed: 0.42, grain: 30, fringe: 1, iridescence: 1, shadow: 0.30, glow: 0 },
+  chrome: { studio: 0, f0: [0.90, 0.905, 0.91], rough: 0.08, exposure: 1.0, width: 3.5, bezel: 9, flow: 1, sweep: 1, speed: 0.55, grain: 30, fringe: 0.07, iridescence: 0.05, shadow: 0.34, glow: 0.02 },
+  midas:  { studio: 1, f0: [1.0, 0.60, 0.16], rough: 0.18, exposure: 0.98, width: 4, bezel: 14, flow: 1.1, sweep: 0.35, speed: 0.34, grain: 34, fringe: 0.6, iridescence: 0.25, shadow: 0.34, glow: 0.055 },
+  onyx:   { studio: 2, f0: [0.075, 0.08, 0.092], rough: 0.09, exposure: 1.0, width: 4, bezel: 14, flow: 1, sweep: 0.25, speed: 0.42, grain: 30, fringe: 1, iridescence: 1, shadow: 0.30, glow: 0 },
 };
 const BLEED = 18, BALL = 512, MAX_DROPS = 12, WAVE_S = 0.9, IDLE_GAP = 1000 / 31;
 const media = (q) => typeof matchMedia === 'function' && matchMedia(q).matches;
@@ -122,6 +122,10 @@ class Metal {
     const { el } = i, st = getComputedStyle(el), w = el.offsetWidth, h = el.offsetHeight, dpr = Math.min(devicePixelRatio || 1, this.maxDpr);
     const rad = st.borderTopLeftRadius, v = parseFloat(rad) || 0, pct = rad.includes('%');
     i.oval = pct && v >= 50 && Math.abs(w - h) > 1; i.r = Math.max(0.5, Math.min(pct ? (v / 100) * Math.min(w, h) : v, w / 2, h / 2));
+    if (i.form === 1 && i.calm) {
+      const g = document.createRange(), o = el.getBoundingClientRect(), k = o.width ? w / o.width : 1; g.setStartAfter(i.canvas); g.setEndAfter(el.lastChild);
+      const b = g.getBoundingClientRect(); i.words = [(b.left + b.width / 2 - o.left) * k, (b.top + b.height / 2 - o.top) * k, (b.width / 2) * k, (b.height / 2) * k];
+    }
     const bleed = this.room(el);
     if (w !== i.w || h !== i.h || dpr !== i.dpr || bleed !== i.bleed) {
       Object.assign(i, { w, h, dpr, bleed }); i.cw = Math.ceil((w + bleed * 2) * dpr); i.ch = Math.ceil((h + bleed * 2) * dpr);
@@ -310,7 +314,7 @@ class Metal {
         tight = Math.max(4, i.shapes[0]?.[3] ?? 8);
       }
       gl.uniform1f(loc.uBezel, Math.min(m.bezel, tight)); gl.uniform3fv(loc.uF0, m.f0); gl.uniform3fv(loc.uPage, i.page.slice(0, 3)); gl.uniform3fv(loc.uFace, i.face.slice(0, 3));
-      gl.uniform1f(loc.uFlow, m.flow); gl.uniform1f(loc.uGrain, m.grain * (i.form ? 1 : Math.min(2.2, Math.max(1, Math.min(i.w, i.h) / 64)))); gl.uniform1f(loc.uFringe, m.fringe); gl.uniform1f(loc.uFilm, m.iridescence); gl.uniform1f(loc.uShadow, m.shadow); gl.uniform1f(loc.uGlow, m.glow); gl.uniform1f(loc.uAlpha, s.alpha); gl.uniform1f(loc.uCalm, i.calm);
+      gl.uniform1f(loc.uFlow, m.flow); gl.uniform1f(loc.uGrain, m.grain * (i.form ? 1 : Math.min(2.2, Math.max(1, Math.min(i.w, i.h) / 64)))); gl.uniform1f(loc.uFringe, m.fringe); gl.uniform1f(loc.uFilm, m.iridescence); gl.uniform1f(loc.uShadow, m.shadow); gl.uniform1f(loc.uGlow, m.glow); gl.uniform1f(loc.uAlpha, s.alpha); gl.uniform1f(loc.uCalm, i.calm); gl.uniform1f(loc.uSweep, m.sweep); gl.uniform4fv(loc.uLabel, this.label(i));
       this.arc(i, loc);
       gl.uniform2f(loc.uBusy, s.busy, i.head); gl.uniform4f(loc.uPointer, i.near.x, i.near.y, i.near.v, Math.max(26, Math.min(i.w, i.h) * 0.6));
       const k = Math.max(0, 1 - i.wave.t / WAVE_S); gl.uniform4f(loc.uWave, i.wave.x, i.wave.y, i.wave.t, k * k);
@@ -318,6 +322,12 @@ class Metal {
     }
     if (this.skipCopy) return;
     for (const { i, x, y, w, h } of page) { i.ctx.globalCompositeOperation = 'copy'; i.ctx.drawImage(canvas, x, y, w, h, 0, 0, i.cw, i.ch); }
+  }
+
+  /** Where the words are, so that only the metal under them has to hold still. */
+  label(i) {
+    if (i.form === 2) { const d = i.shapes[0]; return d ? [d[0], d[1], Math.max(0, d[2] - 26), Math.max(0, d[3] - 8)] : [0, 0, 0, 0]; }
+    return i.words ?? [i.w / 2, i.h / 2, 0, 0];
   }
 
   arc(i, loc) {
