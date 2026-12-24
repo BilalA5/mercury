@@ -10,7 +10,8 @@ Lengths are CSS pixels. Set per element with `data-mercury-options`, for all wit
 | `speed` | 0.55 | 0.34 | 0.42 | 0 holds still and stops redrawing |
 | `grain` | 26 | 34 | 30 | size of the waves in px. Raise it on large pieces |
 | `calm` | auto | auto | auto | 1 keeps the middle still and bright for a label. On when the element holds text |
-| `fringe` | 0.4 | 0 | 0.3 | colour where bright meets dark. Above 1 looks like a toy |
+| `iridescence` | 0.75 | 0.4 | 1 | the rainbow sheen, like oil on the surface. 0 is plain metal, 1 is full colour. It pales by itself behind a label |
+| `fringe` | 1 | 0.7 | 1 | splits the light where bright meets dark: orange on one side, blue on the other. 0 turns it off, above 1.6 the bands separate |
 | `shadow` | 0.34 | 0.34 | 0.30 | shadow the metal drops on the interface |
 | `glow` | 0.02 | 0.055 | 0 | light it throws back. Keep it low; more reads as neon |
 
@@ -22,6 +23,8 @@ These four describe the metal itself. A new value is lit again, about a millisec
 | `rough` | 0.05 mirror, 0.2 soft, 0.35 brushed |
 | `exposure` | brightness of the room |
 | `studio` | lighting: 0 white lamps and black flags, 1 warm room, 2 dark room with thin lamps |
+
+**Plain metal**, with no rainbow: `{"iridescence":0,"fringe":0}`. For the whole page, pass it as `material`.
 
 A metal of your own: `data-mercury="midas"` with `{"f0":[0.93,0.45,0.28]}` is copper.
 

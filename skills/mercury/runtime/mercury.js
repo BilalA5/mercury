@@ -15,9 +15,9 @@ import { BAKE_VERT, BAKE, VERT, METAL } from './shaders.js';
 
 /** Lengths in CSS px. See references/materials.md for what each one does to the picture. */
 export const PROFILES = {
-  chrome: { studio: 0, f0: [0.80, 0.81, 0.83], rough: 0.10, exposure: 1.0, width: 3.5, bezel: 16, flow: 1, speed: 0.55, grain: 26, fringe: 0.4, shadow: 0.34, glow: 0.02 },
-  midas:  { studio: 1, f0: [1.0, 0.60, 0.16], rough: 0.20, exposure: 1.12, width: 4, bezel: 18, flow: 1.1, speed: 0.34, grain: 34, fringe: 0, shadow: 0.34, glow: 0.055 },
-  onyx:   { studio: 2, f0: [0.075, 0.08, 0.092], rough: 0.09, exposure: 1.0, width: 4, bezel: 16, flow: 1, speed: 0.42, grain: 30, fringe: 0.3, shadow: 0.30, glow: 0 },
+  chrome: { studio: 0, f0: [0.80, 0.81, 0.83], rough: 0.10, exposure: 1.0, width: 3.5, bezel: 16, flow: 1, speed: 0.55, grain: 26, fringe: 1, iridescence: 0.75, shadow: 0.34, glow: 0.02 },
+  midas:  { studio: 1, f0: [1.0, 0.60, 0.16], rough: 0.20, exposure: 1.12, width: 4, bezel: 18, flow: 1.1, speed: 0.34, grain: 34, fringe: 0.7, iridescence: 0.4, shadow: 0.34, glow: 0.055 },
+  onyx:   { studio: 2, f0: [0.075, 0.08, 0.092], rough: 0.09, exposure: 1.0, width: 4, bezel: 16, flow: 1, speed: 0.42, grain: 30, fringe: 1, iridescence: 1, shadow: 0.30, glow: 0 },
 };
 const BLEED = 18, BALL = 512, MAX_DROPS = 12, WAVE_S = 0.9, IDLE_GAP = 1000 / 31;
 const media = (q) => typeof matchMedia === 'function' && matchMedia(q).matches;
@@ -310,7 +310,7 @@ class Metal {
         tight = Math.max(4, i.shapes[0]?.[3] ?? 8);
       }
       gl.uniform1f(loc.uBezel, Math.min(m.bezel, tight)); gl.uniform3fv(loc.uF0, m.f0); gl.uniform3fv(loc.uPage, i.page.slice(0, 3)); gl.uniform3fv(loc.uFace, i.face.slice(0, 3));
-      gl.uniform1f(loc.uFlow, m.flow); gl.uniform1f(loc.uGrain, m.grain * (i.form ? 1 : Math.min(2.2, Math.max(1, Math.min(i.w, i.h) / 64)))); gl.uniform1f(loc.uFringe, m.fringe); gl.uniform1f(loc.uShadow, m.shadow); gl.uniform1f(loc.uGlow, m.glow); gl.uniform1f(loc.uAlpha, s.alpha); gl.uniform1f(loc.uCalm, i.calm);
+      gl.uniform1f(loc.uFlow, m.flow); gl.uniform1f(loc.uGrain, m.grain * (i.form ? 1 : Math.min(2.2, Math.max(1, Math.min(i.w, i.h) / 64)))); gl.uniform1f(loc.uFringe, m.fringe); gl.uniform1f(loc.uFilm, m.iridescence); gl.uniform1f(loc.uShadow, m.shadow); gl.uniform1f(loc.uGlow, m.glow); gl.uniform1f(loc.uAlpha, s.alpha); gl.uniform1f(loc.uCalm, i.calm);
       this.arc(i, loc);
       gl.uniform2f(loc.uBusy, s.busy, i.head); gl.uniform4f(loc.uPointer, i.near.x, i.near.y, i.near.v, Math.max(26, Math.min(i.w, i.h) * 0.6));
       const k = Math.max(0, 1 - i.wave.t / WAVE_S); gl.uniform4f(loc.uWave, i.wave.x, i.wave.y, i.wave.t, k * k);

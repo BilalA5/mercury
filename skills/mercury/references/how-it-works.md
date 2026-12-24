@@ -2,11 +2,13 @@
 
 ## The idea: light it once, look it up forever
 
-Someone reading a page looks straight at it, so what a mirror shows depends only on which way its surface faces. `BAKE` in `shaders.js` paints a 512 px picture of a ball of the metal, one pixel per direction: a room of lamps and black flags, the metal's own reflectance with Schlick's Fresnel term, and 64 rays per pixel spread by its roughness. That runs once per metal. After that a pixel of metal is one texture lookup, or three where `fringe` is on.
+Someone reading a page looks straight at it, so what a mirror shows depends only on which way its surface faces. `BAKE` in `shaders.js` paints a 512 px picture of a ball of the metal, one pixel per direction: a room of lamps and black flags, the metal's own reflectance with Schlick's Fresnel term, and 64 rays per pixel spread by its roughness. That runs once per metal. After that a pixel of metal is one texture lookup, or six where `fringe` is on: red to violet, each looking slightly further along, so every edge between bright and dark opens into a spectrum.
 
 The picture has smaller copies of itself (mipmaps). A 4 px outline squeezes the whole room into 4 px, and without them it would sparkle.
 
 Its alpha channel holds how much of each direction looks back at the page. The shader fills that in with the nearest solid background colours: the page outside an outline, the button's face inside it. That is why the same chrome looks at home on oxblood and on white.
+
+The rainbow sheen is a thin film, like oil on water. Its colour comes from the interference formula for a film whose thickness drifts over the surface and changes with the slant. On outlines under 14 px the colours run along the length rather than across, or they would average out to grey.
 
 ## Shape
 
@@ -18,7 +20,7 @@ The surface is bent by a folded sine field, and by rings and a swell from the po
 
 ## What is physical and what is styled
 
-Physical: mirror directions, the metal's reflectance rising at grazing angles, roughness. Styled: the lamps, the colour fringe (real metal does not split light), the flow, the shadow and the thrown light. Onyx is not a real metal; it is a black mirror.
+Physical: mirror directions, the metal's reflectance rising at grazing angles, roughness. Styled: the lamps, the spectrum at the edges and the film (bare metal has neither), the flow, the shadow and the thrown light. Onyx is not a real metal; it is a black mirror.
 
 ## Why each element has its own canvas
 
@@ -38,10 +40,10 @@ Apple M2, Chrome, 1440x900 at double density, every piece on the page redrawn, G
 
 | page | pieces | per redraw | metal alone | main thread |
 |---|---|---|---|---|
-| composer | 2 | 0.84 ms | 0.16 ms | 0.03 ms |
-| transfer | 5 | 1.20 ms | 0.14 ms | 0.04 ms |
-| heating | 7 | 1.34 ms | 0.31 ms | 0.04 ms |
-| controls | 27 | 2.52 ms | 0.68 ms | 0.14 ms |
+| composer | 2 | 1.15 ms | 0.32 ms | 0.02 ms |
+| transfer | 5 | 1.25 ms | 0.20 ms | 0.03 ms |
+| heating | 7 | 1.27 ms | 0.40 ms | 0.04 ms |
+| controls | 27 | 2.71 ms | 0.89 ms | 0.14 ms |
 
 ## Frame rules
 

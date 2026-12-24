@@ -1,7 +1,7 @@
 export type Profile = 'chrome' | 'midas' | 'onyx';
 export interface Metal {
   studio: 0 | 1 | 2; f0: [number, number, number]; rough: number; exposure: number; width: number; bezel: number;
-  flow: number; speed: number; grain: number; fringe: number; shadow: number; glow: number; calm?: number;
+  flow: number; speed: number; grain: number; fringe: number; iridescence: number; shadow: number; glow: number; calm?: number;
 }
 export interface MercuryOptions { material?: Partial<Metal>; light?: { azimuth: number }; maxDpr?: number; forceFallback?: boolean; allowSoftware?: boolean }
 export interface MercuryHandle {

@@ -87,7 +87,7 @@ uniform int uForm;                 // 0 outline, 1 solid, 2 pool
 uniform float uRadius, uWidth, uBezel; uniform bool uOval; uniform float uHug;
 uniform int uCount; uniform vec4 uDrop[MAX]; uniform float uDropR[MAX]; uniform float uFuse;
 uniform vec3 uF0, uPage, uFace;    // the colours the metal picks up from the interface, linear
-uniform float uFlow, uGrain, uFringe, uShadow, uGlow, uTurn, uAlpha, uCalm;
+uniform float uFlow, uGrain, uFringe, uFilm, uShadow, uGlow, uTurn, uAlpha, uCalm;
 uniform vec4 uArc;                 // start and length along the outline in px, how closed 0..1, bead at the head
 uniform vec2 uBusy;                // amount, position 0..1
 uniform vec4 uPointer;             // x, y, strength, reach
@@ -137,7 +137,6 @@ float fill(float x) {
   float a = clamp(x / max(min(uWidth * 6.0, uArc.y * 0.6), 0.01), 0.0, 1.0), k = (uArc.y - x - uWidth * 0.8) / (uWidth * 2.0);
   return a * (2.0 - a) * (1.0 + uArc.w * exp(-k * k));
 }
-vec3 ball(vec2 n) { return texture(uBall, n * vec2(0.496, -0.496) + 0.5).rgb; }
 
 void main() {
   vec3 m = shape(vP); float d = -m.x; vec2 N = m.yz;
@@ -177,9 +176,28 @@ void main() {
     vec3 n = normalize(vec3(lat, max(dome, 0.02))); lat = n.xy;
   }
   float cs = cos(uTurn), sn = sin(uTurn); vec2 k = mat2(cs, sn, -sn, cs) * lat;
-  // One lookup, plus two beside it for the colour that gathers where bright meets dark.
-  vec4 hit = texture(uBall, k * vec2(0.496, -0.496) + 0.5); vec3 metal = hit.rgb;
-  if (uFringe > 0.0) { metal.r = ball(k * (1.0 + 0.05 * uFringe)).r; metal.b = ball(k * (1.0 - 0.05 * uFringe) + vec2(0.008 * uFringe, 0.0)).b; }
+  float wide = uForm == 0 ? clamp(uWidth / 14.0, 0.0, 1.0) : 1.0;             // thin outlines have room for fewer colours across them
+  vec2 at = k * vec2(0.496, -0.496) + 0.5; vec4 hit = texture(uBall, at); vec3 metal = hit.rgb;
+  // Split the reflection into six bands from red to violet, each looking a little further along, so every edge
+  // between bright and dark opens into a spectrum: orange on one side, cyan and blue on the other.
+  if (uFringe > 0.0) {
+    vec2 go = (k * 0.055 + vec2(0.030, -0.046)) * uFringe * (0.35 + 0.65 * wide);
+    metal = texture(uBall, at - go).rgb * vec3(0.46, 0.00, 0.00) + texture(uBall, at - go * 0.6).rgb * vec3(0.36, 0.18, 0.00)
+          + texture(uBall, at - go * 0.2).rgb * vec3(0.18, 0.40, 0.04) + texture(uBall, at + go * 0.2).rgb * vec3(0.00, 0.34, 0.18)
+          + texture(uBall, at + go * 0.6).rgb * vec3(0.00, 0.08, 0.40) + texture(uBall, at + go).rgb * vec3(0.00, 0.00, 0.38);
+  }
+  // A film like oil on the surface. Its colour follows its thickness, which drifts, and the slant it is seen at.
+  if (uFilm > 0.0) {
+    vec2 f = vP / max(uGrain, 1.0); float slant = dot(lat, lat);
+    float thick = 1.15 + 0.42 * sin(f.x * 0.55 - f.y * 0.35 + uTime * 0.7 + uSeed) + 0.30 * sin(f.y * 0.9 + f.x * 0.2 - uTime * 0.5) + 1.25 * slant * wide + 0.35 * lat.x * wide;
+    if (uForm == 0) { vec2 q = vP / uSize - 0.5; thick += (1.0 - wide) * (0.90 * q.x - 0.65 * q.y); }   // so they change along their length instead
+    vec3 film = 0.5 + 0.5 * cos(6.2831853 * (thick * vec3(1.0, 1.20, 1.46) + vec3(0.0, 0.02, 0.06)));
+    film /= max(dot(film, vec3(0.2126, 0.7152, 0.0722)), 0.22);                // colour without changing how bright it is
+    float keep = 1.0 - 0.72 * uCalm * dome;                                    // paler behind a label
+    float l = dot(metal, vec3(0.2126, 0.7152, 0.0722));
+    metal = mix(metal, metal * film, uFilm * keep * (1.0 - 0.6 * smoothstep(0.70, 1.0, l)) * max(1.0 - wide, 0.35 + 0.65 * smoothstep(0.02, 0.6, slant))) + uFilm * keep * 0.05 * film * smoothstep(0.1, 0.8, slant) * (1.0 - l);
+    metal = max(metal, 0.0);
+  }
   // Edges lean away from the reader and show the interface: the page outside, the button's own face inside.
   float inner = uForm == 0 ? (1.0 - smoothstep(-0.25, 0.25, dot(lat, N))) : 0.0;
   metal += hit.a * mix(uPage, uFace, inner) * uF0 * 0.6;
