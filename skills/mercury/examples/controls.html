@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Mercury controls</title>
+<link rel="stylesheet" href="../runtime/mercury.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}body{font:500 16px/1.35 -apple-system,"SF Pro Text","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer}
+main{min-height:100dvh;display:grid;grid-template-columns:repeat(3,1fr)}
+section{--page:#e7e8ea;--face:#f6f7f8;--dip:#d2d5d9;--ink:#121316;background:var(--page);color:var(--ink);padding:44px clamp(20px,3.2vw,56px);display:flex;flex-direction:column;justify-content:center;gap:28px}
+section:nth-child(2){--page:#2a1012;--face:#3b1a1c;--dip:#1d0a0c;--ink:#fbeee4}section:nth-child(3){--page:#f3c9b8;--face:#fbe0d5;--dip:#e2ae9a;--ink:#1a1210}
+h2{margin:0;font-size:30px;font-weight:600;letter-spacing:-.03em}.row{display:flex;align-items:center;gap:16px}.row>:last-child:not(:first-child){margin-left:auto}
+:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
+.send{width:88px;height:58px;border-radius:50%;background:var(--ink);color:var(--page);display:grid;place-items:center;transition:scale .16s}.send:active,.solid:active{scale:.97}
+.line,.solid{height:58px;padding:0 28px;border-radius:29px;font-weight:600;transition:scale .16s}.line{background:var(--face)}.solid{flex:1;white-space:nowrap}
+.field{background:var(--face);border-radius:20px;height:60px;padding:0 22px;display:flex;align-items:center}.field input{width:100%;outline:0}.field input::placeholder{color:inherit;opacity:.72}
+.tabs{position:relative;height:56px;padding:5px;border-radius:28px;background:var(--dip);display:grid;grid-template-columns:repeat(3,1fr)}.tabs i{position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 10px)/3);border-radius:23px;transition:transform .34s cubic-bezier(.3,.9,.3,1)}.tabs button{position:relative;border-radius:23px;transition:color .2s}
+.tabs [aria-checked=true]{color:#0a0b0d;font-weight:600}section:nth-child(2) .tabs [aria-checked=true]{color:#241300}section:nth-child(3) .tabs [aria-checked=true]{color:#fff}
+.slide{height:36px;border-radius:18px;background:none;touch-action:none;cursor:pointer}.slide::before{content:"";position:absolute;inset:14px 0;border-radius:4px;background:var(--dip);z-index:-2}.slide .bar{position:absolute;left:0;top:12px;height:12px;border-radius:6px;width:60%}.slide .knob{position:absolute;top:2px;left:60%;margin-left:-16px;width:32px;height:32px;border-radius:16px}
+.sw{width:76px;height:44px;border-radius:22px;background:var(--dip)}.sw i{position:absolute;left:5px;top:5px;width:34px;height:34px;border-radius:17px;transition:transform .3s cubic-bezier(.3,.9,.3,1)}.sw[aria-checked=true] i{transform:translateX(32px)}
+.load{width:44px;height:44px;border-radius:50%}.done{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:14px}
+svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+</style></head><body><main></main><script type="module">
+import {mercury} from '../runtime/mercury.js';
+const copy={chrome:['Chrome','Share','Publish changes','Search files',['Day','Week','Month'],'Notify the team'],midas:['Midas','Details','Reserve a table','Name on the booking',['Lunch','Dinner','Late'],'Window seat'],onyx:['Onyx','Preview','Add to basket','Discount code',['Small','Medium','Large'],'Gift wrap']};
+document.querySelector('main').innerHTML=Object.entries(copy).map(([p,[name,line,solid,field,tabs,sw]],k)=>`<section><h2>${name}</h2>
+<div class="row"><button class="send" data-mercury="${p}" data-mercury-width="6" aria-label="Send"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 21V5.5M6.5 12 13 5.5l6.5 6.5"/></svg></button><button class="line" data-mercury="${p}">${line}</button></div>
+<div class="row"><button class="solid" data-mercury="${p}" data-mercury-form="solid">${solid}</button></div>
+<label class="field" data-mercury="${p}" data-mercury-width="3" data-mercury-on="focus"><input placeholder="${field}" aria-label="${field}"></label>
+<div class="tabs" role="radiogroup" aria-label="${name} options" data-mercury="${p}" data-mercury-form="pool" data-mercury-options='{"calm":1}'><i data-mercury-drop></i>${tabs.map((t,i)=>`<button role="radio" aria-checked="${!i}">${t}</button>`).join('')}</div>
+<div class="slide" data-mercury="${p}" data-mercury-form="pool" data-mercury-fuse="10" role="slider" tabindex="0" aria-label="${name} level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60"><i class="bar" data-mercury-drop></i><i class="knob" data-mercury-drop></i></div>
+<div class="row"><span>${sw}</span><button class="sw" role="switch" aria-checked="${k===1}" aria-label="${sw}" data-mercury="${p}" data-mercury-form="pool"><i data-mercury-drop></i></button></div>
+<div class="row"><div class="load" data-mercury="${p}" data-mercury-width="5" aria-busy="true" role="status" aria-label="Loading"></div><span>Syncing</span><div class="done" data-mercury="${p}" data-mercury-width="6" data-mercury-progress="0.72" role="img" aria-label="72 percent">72</div></div></section>`).join('');
+window.metal=mercury(document,{forceFallback:location.search.includes('fallback')});
+document.querySelectorAll('.tabs').forEach(t=>{const b=[...t.querySelectorAll('button')],go=i=>{b.forEach((o,j)=>{o.setAttribute('aria-checked',i===j);o.tabIndex=i===j?0:-1});t.querySelector('i').style.transform=`translateX(${i*100}%)`};go(0);b.forEach((o,i)=>{o.onclick=()=>go(i);o.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){go((i+d+3)%3);b[(i+d+3)%3].focus()}}})});
+document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true'));
+document.querySelectorAll('.send').forEach(b=>b.onclick=()=>{b.setAttribute('aria-busy','true');setTimeout(()=>b.removeAttribute('aria-busy'),2400)});
+document.querySelectorAll('.slide').forEach(s=>{let on=false;const set=v=>{v=Math.max(0,Math.min(100,v));s.querySelector('.bar').style.width=v+'%';s.querySelector('.knob').style.left=`calc(16px + (100% - 32px) * ${v/100})`;s.setAttribute('aria-valuenow',Math.round(v))},at=e=>{const r=s.getBoundingClientRect();set((e.clientX-r.left-16)/(r.width-32)*100)};set(60);
+ s.onpointerdown=e=>{on=true;s.setPointerCapture(e.pointerId);at(e)};s.onpointermove=e=>on&&at(e);s.onpointerup=s.onpointercancel=()=>on=false;s.onkeydown=e=>{const d={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[e.key];if(d){e.preventDefault();set(+s.getAttribute('aria-valuenow')+d)}}});
+</script></body></html>

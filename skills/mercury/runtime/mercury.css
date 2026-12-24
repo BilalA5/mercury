@@ -1,0 +1,23 @@
+/* The metal is drawn on a canvas inside each element, behind its content and above its background. */
+[data-mercury] { position: relative; isolation: isolate; }
+[data-mercury-absolute] { position: absolute; }
+.mercury-canvas { position: absolute; z-index: -1; pointer-events: none; user-select: none; max-width: none; }
+[data-mercury-drop] { background: none; }
+
+/* Ink for labels that sit on solid metal. */
+[data-mercury="chrome"][data-mercury-form="solid"] { color: #08090b; }
+[data-mercury="midas"][data-mercury-form="solid"] { color: #241300; }
+[data-mercury="onyx"][data-mercury-form="solid"] { color: #fff; }
+
+/* Until the GPU version starts, and wherever it cannot, a painted gradient stands in. */
+[data-mercury] { --mercury: conic-gradient(from 210deg, #f7f8fa, #6d737c 12%, #15171a 20%, #dfe3e8 30%, #fff 42%, #8b919a 55%, #1d1f23 66%, #cfd4da 78%, #f7f8fa); }
+[data-mercury="midas"] { --mercury: conic-gradient(from 210deg, #ffe9a8, #c98a1e 12%, #4a2604 20%, #f0b63c 30%, #fff3c9 42%, #d99a26 55%, #5e3206 66%, #f3c358 78%, #ffe9a8); }
+[data-mercury="onyx"] { --mercury: conic-gradient(from 210deg, #aab2c0, #1a1c21 12%, #050506 30%, #3b4049 42%, #d5dbe6 47%, #14161a 55%, #050506 78%, #aab2c0); }
+[data-mercury-state="css"]:not([data-mercury-form="solid"], [data-mercury-form="pool"], [data-mercury-on="false"])::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: var(--mercury-width, 3px); background: var(--mercury); pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+[data-mercury-state="css"][data-mercury-form="solid"], [data-mercury-state="css"] [data-mercury-drop] { background: var(--mercury); }
+[data-mercury-state="css"][data-mercury="chrome"][data-mercury-form="solid"] { background: linear-gradient(#fff, #c9ced5 45%, #a9afb8 52%, #eef0f3); }
+[data-mercury-state="css"][data-mercury="midas"][data-mercury-form="solid"] { background: linear-gradient(#fff0bd, #eab13a 45%, #d3921f 52%, #f7d27a); }
+[data-mercury-state="css"][data-mercury="onyx"][data-mercury-form="solid"] { background: linear-gradient(#4a4f5a, #0c0d10 40%, #050506); }

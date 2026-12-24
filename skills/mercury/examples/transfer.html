@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Money transfer, midas</title>
+<link rel="stylesheet" href="../runtime/mercury.css">
+<style>
+*{box-sizing:border-box}html,body{min-height:100%;margin:0}body{background:#0b2520;color:#f3efe4;font:400 16px/1.4 -apple-system,"SF Pro Text","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer}h1,h2,p{margin:0}
+main{min-height:100dvh;display:grid;grid-template-columns:minmax(0,400px) minmax(0,400px);gap:72px;align-content:center;justify-content:center;padding:40px 24px}
+.dim{color:#a5bab1}.bal{font-size:54px;font-weight:600;letter-spacing:-.035em;line-height:1.1;margin-top:4px}
+.goal{display:flex;align-items:center;gap:26px;margin:38px 0 34px}.ring{width:132px;height:132px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:27px;font-weight:600;letter-spacing:-.02em}.ring::before{content:"";position:absolute;inset:4px;border-radius:50%;border:2px solid #1d4139;z-index:-2}
+.goal b{display:block;font-size:20px;font-weight:600;margin-bottom:3px}
+ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid #1f423a}li span:last-child{font-weight:550}
+.pay{background:#123129;border-radius:36px;padding:28px}
+.who{display:flex;gap:14px}.who button{display:grid;justify-items:center;gap:9px;flex:1;font-size:14px;padding:0;color:#a5bab1}.who [aria-checked=true]{color:#f3efe4;font-weight:600}.who i{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:#1f463c;color:#f3efe4;font:600 21px -apple-system,sans-serif}.who button:focus-visible{outline:2px solid #ffd36b;outline-offset:6px;border-radius:20px}
+.sum{text-align:center;font-size:68px;font-weight:600;letter-spacing:-.045em;line-height:1;margin:36px 0 10px}.sum+p{text-align:center}
+.quick{display:flex;gap:8px;margin:26px 0 24px}.quick button{flex:1;height:46px;border-radius:23px;background:#1b3e35;font-weight:550;transition:background .16s}.quick button:hover{background:#24503f}.quick button:focus-visible{outline:2px solid #ffd36b;outline-offset:2px}
+.slide{height:76px;border-radius:38px;background:#091f1a;display:grid;place-items:center;font-size:17px;font-weight:550;touch-action:none;user-select:none;-webkit-user-select:none}
+.slide [data-mercury-drop]{position:absolute;left:7px;top:7px;width:62px;height:62px;border-radius:31px;cursor:grab;display:grid;place-items:center;color:#2b1700;z-index:0}.slide:has(:focus-visible){outline:2px solid #ffd36b;outline-offset:4px}.slide [data-mercury-drop]:focus{outline:0}
+.slide .say{transition:opacity .2s}.slide.done .say{opacity:0}.slide .ok{position:absolute;color:#241300;font-weight:650;opacity:0;transition:opacity .25s .25s}.slide.done .ok{opacity:1}.slide.done svg{opacity:0}
+svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:860px){main{grid-template-columns:minmax(0,420px);gap:36px;padding:24px 16px}.pay{order:-1;padding:24px 18px}.who i{width:60px;height:60px}}
+</style></head><body><main>
+<section><p class="dim">Everyday account</p><h1 class="bal" id="bal">£18,240.50</h1>
+ <div class="goal"><div class="ring" id="ring" data-mercury="midas" data-mercury-width="9" data-mercury-progress="0.62" role="img" aria-label="62 percent saved">62%</div><div><b>Kitchen</b><span class="dim">£7,440 of £12,000 saved.<br>On track for March.</span></div></div>
+ <ul><li><span>Rowan &amp; Pike Joinery</span><span>£1,150.00</span></li><li><span>Water</span><span>£38.20</span></li><li><span>Salary</span><span>+£3,912.00</span></li></ul></section>
+<section class="pay" aria-label="Send money">
+ <div class="who" role="radiogroup" aria-label="Send to"><button role="radio" aria-checked="true"><i data-mercury="midas" data-mercury-width="4.5" data-mercury-on="true">AO</i>Amara</button><button role="radio" aria-checked="false"><i data-mercury="midas" data-mercury-width="4.5" data-mercury-on="false">JW</i>Jonas</button><button role="radio" aria-checked="false"><i data-mercury="midas" data-mercury-width="4.5" data-mercury-on="false">PM</i>Priya</button></div>
+ <p class="sum" id="sum">£240</p><p class="dim">Arrives in seconds. No fee.</p>
+ <div class="quick"><button>£50</button><button>£120</button><button>£240</button><button>£600</button></div>
+ <div class="slide" data-mercury="midas" data-mercury-form="pool" data-mercury-options='{"bezel":26,"grain":44}'><span class="say">Slide to send</span><div data-mercury-drop tabindex="0" role="slider" aria-label="Slide to send. Press End to send." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M5 13h15.5M14 6.5l6.5 6.5-6.5 6.5"/></svg></div><span class="ok" role="status"></span></div>
+</section></main>
+<script type="module">
+import {mercury} from '../runtime/mercury.js';
+window.metal=mercury(document,{forceFallback:location.search.includes('fallback')});
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],track=$('.slide'),drop=$('.slide [data-mercury-drop]'),gbp=n=>'£'+n.toLocaleString('en-GB',{minimumFractionDigits:2});
+let sum=240,bal=18240.5,x=0,grab=null,done=false,name='Amara';
+const people=all('.who button'),pick=b=>{people.forEach(o=>{const on=o===b;o.setAttribute('aria-checked',on);o.tabIndex=on?0:-1;o.firstChild.dataset.mercuryOn=on});name=b.lastChild.textContent};pick(people[0]);
+people.forEach((b,i)=>{b.onclick=()=>pick(b);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=people[(i+d+3)%3];pick(n);n.focus()}}});
+all('.quick button').forEach(b=>b.onclick=()=>{sum=+b.textContent.slice(1);$('#sum').textContent=b.textContent});
+const room=()=>track.clientWidth-76,put=(v,ms=0)=>{x=Math.max(0,Math.min(room(),v));drop.style.transition=ms?`transform ${ms}ms cubic-bezier(.22,.9,.3,1), width ${ms}ms cubic-bezier(.3,.8,.3,1)`:'none';drop.style.transform=`translateX(${x}px)`;$('.say').style.opacity=1-Math.min(1,x/room()*1.6);drop.setAttribute('aria-valuenow',Math.round(x/room()*100))};
+const finish=()=>{if(done)return;done=true;grab=null;bal-=sum;put(0,420);drop.style.width=track.clientWidth-14+'px';track.classList.add('done');$('.say').style.opacity='';$('.ok').textContent=`£${sum} sent to ${name}`;$('#bal').textContent=gbp(bal);metal.ripple(track);
+ setTimeout(()=>{track.classList.remove('done');drop.style.width='';done=false},3400)};
+drop.onpointerdown=e=>{if(done)return;drop.setPointerCapture(e.pointerId);grab=e.clientX-x};drop.onpointermove=e=>{if(grab===null)return;put(e.clientX-grab);if(x>=room()-2)finish()};
+drop.onpointerup=drop.onpointercancel=()=>{if(grab===null)return;grab=null;x>room()*.86?finish():put(0,420)};
+drop.onkeydown=e=>{if(done)return;if(e.key==='End'){e.preventDefault();finish()}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();put(x+(e.key==='ArrowRight'?room()/8:-room()/8),160);if(x>=room()-2)finish()}};
+</script></body></html>

@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Heating control, onyx</title>
+<link rel="stylesheet" href="../runtime/mercury.css">
+<style>
+*{box-sizing:border-box}html,body{min-height:100%;margin:0}body{background:#dfe3e6;color:#111316;font:400 16px/1.4 -apple-system,"SF Pro Text","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}h1,p{margin:0}.dim{color:#50575e}
+main{min-height:100dvh;display:grid;grid-template-columns:minmax(0,430px) minmax(0,380px);gap:84px;align-content:center;justify-content:center;align-items:center;padding:36px 24px}
+.dial{width:min(400px,100%);aspect-ratio:1;margin:auto;border-radius:50%;background:#eceff1;display:grid;place-items:center;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.dial:active{cursor:grabbing}.dial:focus-visible{outline:2px solid #111316;outline-offset:8px}
+.dial b{display:block;font-size:112px;font-weight:600;letter-spacing:-.06em;line-height:1;margin:2px 0 8px;padding-left:.18em}
+.step{display:flex;justify-content:center;gap:22px;margin-top:34px}.step button{width:84px;height:58px;border-radius:50%;background:#eceff1;display:grid;place-items:center;transition:scale .16s cubic-bezier(.2,.8,.3,1)}.step button:active{scale:.95}.step button:focus-visible{outline:2px solid #111316;outline-offset:5px}
+h1{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1.1;margin-bottom:26px}
+.tabs{position:relative;height:60px;border-radius:30px;background:#cbd1d5;display:grid;grid-template-columns:repeat(3,1fr);padding:6px}.tabs [data-mercury-drop]{position:absolute;left:6px;top:6px;bottom:6px;width:calc((100% - 12px)/3);border-radius:24px;transition:transform .34s cubic-bezier(.3,.9,.3,1)}
+.tabs button{position:relative;font-weight:550;border-radius:24px;transition:color .2s}.tabs [aria-checked=true]{color:#fff}.tabs button:focus-visible{outline:2px solid #111316;outline-offset:9px}
+.rooms{list-style:none;margin:26px 0 0;padding:0}.rooms li{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-top:1px solid #c5cbd0}.rooms b{font-weight:600;display:block}
+.sw{width:76px;height:44px;border-radius:22px;background:#c1c8cd;transition:background .2s;flex:none}.sw i{position:absolute;left:5px;top:5px;width:34px;height:34px;border-radius:17px;transition:transform .3s cubic-bezier(.3,.9,.3,1)}.sw[aria-checked=true]{background:#f5f7f8}.sw[aria-checked=true] i{transform:translateX(32px)}.sw:focus-visible{outline:2px solid #111316;outline-offset:3px}
+svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+@media(max-width:860px){main{grid-template-columns:minmax(0,420px);gap:40px;padding:24px 18px}.dial{width:310px}.dial b{font-size:88px}}
+</style></head><body><main>
+<section><div class="dial" data-mercury="onyx" data-mercury-width="20" data-mercury-progress="0.5" data-mercury-options='{"grain":34,"flow":0.7}' role="slider" tabindex="0" aria-label="Temperature" aria-valuemin="10" aria-valuemax="28" aria-valuenow="19"><div><span class="dim">Set to</span><b id="deg">19°</b><span class="dim" id="note">Living room is 17.5°</span></div></div>
+<div class="step"><button data-mercury="onyx" data-mercury-width="5" id="less" aria-label="Cooler"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-mercury="onyx" data-mercury-width="5" id="more" aria-label="Warmer"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div></section>
+<section><h1>Living room</h1>
+<div class="tabs" role="radiogroup" aria-label="Mode" data-mercury="onyx" data-mercury-form="pool" data-mercury-fuse="16"><i data-mercury-drop></i><button role="radio" aria-checked="true">Home</button><button role="radio" aria-checked="false">Away</button><button role="radio" aria-checked="false">Sleep</button></div>
+<ul class="rooms"><li><span><b>Bedroom</b><span class="dim">16°, follows this room</span></span><button class="sw" role="switch" aria-checked="true" aria-label="Bedroom heating" data-mercury="onyx" data-mercury-form="pool"><i data-mercury-drop></i></button></li><li><span><b>Bathroom</b><span class="dim">Off until 06:30</span></span><button class="sw" role="switch" aria-checked="false" aria-label="Bathroom heating" data-mercury="onyx" data-mercury-form="pool"><i data-mercury-drop></i></button></li><li><span><b>Hot water</b><span class="dim">48°, ready</span></span><button class="sw" role="switch" aria-checked="true" aria-label="Hot water" data-mercury="onyx" data-mercury-form="pool"><i data-mercury-drop></i></button></li></ul></section>
+</main><script type="module">
+import {mercury} from '../runtime/mercury.js';
+window.metal=mercury(document,{forceFallback:location.search.includes('fallback')});
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],dial=$('.dial');let deg=19;
+const set=v=>{deg=Math.max(10,Math.min(28,v));$('#deg').textContent=deg+'°';dial.dataset.mercuryProgress=(deg-10)/18;dial.setAttribute('aria-valuenow',deg);$('#note').textContent=deg>17.5?'Heating from 17.5°':'Holding at 17.5°'};
+$('#less').onclick=()=>set(deg-1);$('#more').onclick=()=>set(deg+1);
+const turn=e=>{const r=dial.getBoundingClientRect(),a=(Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))/(2*Math.PI)+1)%1,v=Math.round(10+a*18);if(Math.abs(v-deg)<9)set(v)};let held=false;
+dial.onpointerdown=e=>{held=true;dial.setPointerCapture(e.pointerId);turn(e)};dial.onpointermove=e=>held&&turn(e);dial.onpointerup=dial.onpointercancel=()=>held=false;
+dial.onkeydown=e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();set(deg+d)}};
+const modes=all('.tabs button'),temps=[19,14,16],mode=i=>{modes.forEach((b,j)=>{b.setAttribute('aria-checked',i===j);b.tabIndex=i===j?0:-1});$('.tabs i').style.transform=`translateX(${i*100}%)`;set(temps[i])};mode(0);
+modes.forEach((b,i)=>{b.onclick=()=>mode(i);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){mode((i+d+3)%3);modes[(i+d+3)%3].focus()}}});
+const notes=[['16°, follows this room','Off'],['21°, back to timer at 06:30','Off until 06:30'],['48°, ready','Off']];
+all('.sw').forEach((b,i)=>b.onclick=()=>{const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);b.parentElement.querySelector('.dim').textContent=notes[i][on?0:1]});
+</script></body></html>

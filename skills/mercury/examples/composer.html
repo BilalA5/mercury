@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Message composer, chrome</title>
+<link rel="stylesheet" href="../runtime/mercury.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#17181a;color:#f1f1ef;font:400 17px/1.55 -apple-system,"SF Pro Text","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,textarea{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer}
+main{height:100dvh;max-width:820px;margin:auto;padding:28px 24px;display:flex;flex-direction:column}
+.log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:26px;padding:24px 4px 36px;scrollbar-width:none}
+.log>:first-child{margin-top:auto}.me{align-self:flex-end;max-width:78%;background:#292b2e;border-radius:22px;padding:12px 18px}.it{max-width:62ch;color:#dcdcd8}.it p{margin:0 0 12px}.it p:last-child{margin:0}.it b{color:#fff;font-weight:600}
+form{position:relative;background:#222427;border-radius:30px;padding:20px 18px 16px 24px}
+textarea{display:block;width:100%;height:54px;resize:none;outline:0;padding:0;font-size:18px}textarea::placeholder{color:#a0a29f}
+.row{display:flex;align-items:center;gap:10px;margin-top:14px}.row .gap{flex:1}
+.chip{height:44px;padding:0 17px;border-radius:22px;background:#303338;font-size:15px;font-weight:500;display:flex;align-items:center;gap:9px;transition:background .16s}.chip:hover{background:#3a3e44}.chip:focus-visible{outline:2px solid #fff;outline-offset:2px}.chip[aria-pressed=true]{background:#eceded;color:#141516}
+.icon{width:44px;padding:0;justify-content:center}
+.send{width:84px;height:54px;border-radius:50%;background:#0b0c0d;display:grid;place-items:center;transition:scale .16s cubic-bezier(.2,.8,.3,1)}.send:active{scale:.96}.send:focus-visible{outline:2px solid #fff;outline-offset:5px}
+.send svg{grid-area:1/1;transition:opacity .16s,scale .2s,filter .16s}.send .stop{opacity:0;scale:.5}.send[aria-busy=true] .up{opacity:0;scale:.5;filter:blur(3px)}.send[aria-busy=true] .stop{opacity:1;scale:1}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:560px){main{padding:10px 12px 14px}.plan span{display:none}.plan{width:44px;padding:0;justify-content:center}form{padding:18px 14px 14px 18px;border-radius:28px}}
+</style></head><body><main>
+<div class="log" aria-live="polite">
+ <div class="me">We land in Lisbon at 9 on Friday with a four year old. What should the first day look like?</div>
+ <div class="it"><p><b>Keep it flat and near the river.</b> Drop the bags, then take the train to Belém. The gardens are open early and there is room to run.</p><p>Eat at 12, before the queues. Head back for a nap by 2, and leave the hills and the trams for Saturday.</p></div>
+</div>
+<form data-mercury="chrome" data-mercury-width="2.5" data-mercury-on="focus">
+ <textarea aria-label="Message" placeholder="Ask about your trip"></textarea>
+ <div class="row"><button type="button" class="chip icon" aria-label="Add a photo or file"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button>
+ <button type="button" class="chip plan" aria-pressed="false" aria-label="Look things up"><svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4M10 2.8c4.6 4.4 4.6 10 0 14.4M10 2.8c-4.6 4.4-4.6 10 0 14.4"/></svg><span>Look things up</span></button><div class="gap"></div>
+ <button class="send" data-mercury="chrome" data-mercury-width="5.5" aria-label="Send"><svg class="up" width="26" height="26" viewBox="0 0 26 26" stroke-width="2.4"><path d="M13 21V5.5M6.5 12 13 5.5l6.5 6.5"/></svg><svg class="stop" width="26" height="26" viewBox="0 0 26 26"><rect x="8" y="8" width="10" height="10" rx="2.5" fill="currentColor" stroke="none"/></svg></button></div>
+</form></main>
+<script type="module">
+import {mercury} from '../runtime/mercury.js';
+window.metal=mercury(document,{forceFallback:location.search.includes('fallback')});
+const $=s=>document.querySelector(s),log=$('.log'),box=$('textarea'),send=$('.send'),plan=$('.plan');let run=0;
+const reply='Yes, as long as you book the first slot. The Oceanarium opens at 10 and is quiet until about 11. It is all on one level, so the buggy is fine, and the big tank has a wide step where small children can sit and watch.';
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+plan.onclick=()=>plan.setAttribute('aria-pressed',plan.getAttribute('aria-pressed')!=='true');
+const busy=v=>{send.setAttribute('aria-busy',v);send.setAttribute('aria-label',v?'Stop':'Send')};
+async function go(){if(send.getAttribute('aria-busy')==='true'){run++;busy(false);return}
+ const text=box.value.trim();if(!text){box.focus();return}
+ const id=++run,me=document.createElement('div');me.className='me';me.textContent=text;log.append(me);box.value='';busy(true);log.scrollTop=1e6;
+ await wait(1600);if(id!==run)return;const it=document.createElement('div');it.className='it';log.append(it);
+ for(const w of reply.split(' ')){if(id!==run)return;it.textContent+=w+' ';log.scrollTop=1e6;await wait(42)}busy(false)}
+$('form').onsubmit=e=>{e.preventDefault();go()};box.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();go()}};log.scrollTop=1e6;
+</script></body></html>
