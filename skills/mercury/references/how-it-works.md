@@ -40,10 +40,10 @@ Apple M2, Chrome, 1440x900 at double density, every piece on the page redrawn, G
 
 | page | pieces | per redraw | metal alone | main thread |
 |---|---|---|---|---|
-| composer | 2 | 1.15 ms | 0.32 ms | 0.02 ms |
-| transfer | 5 | 1.25 ms | 0.20 ms | 0.03 ms |
-| heating | 7 | 1.27 ms | 0.40 ms | 0.04 ms |
-| controls | 27 | 2.71 ms | 0.89 ms | 0.14 ms |
+| composer | 2 | 0.88 ms | 0.23 ms | 0.02 ms |
+| transfer | 5 | 1.06 ms | 0.21 ms | 0.03 ms |
+| heating | 7 | 1.47 ms | 0.45 ms | 0.04 ms |
+| controls | 27 | 2.93 ms | 1.04 ms | 0.14 ms |
 
 ## Frame rules
 

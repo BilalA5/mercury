@@ -28,11 +28,9 @@ Each metal is lit once, then looked up. One WebGL context serves the whole page,
 
 | Page | Metal pieces | Time per redraw |
 |---|---|---|
-| Message composer | 2 | 1.2 ms |
-| Money transfer | 5 | 1.3 ms |
-| Heating control | 7 | 1.3 ms |
-| Every control, three metals | 27 | 2.7 ms |
-
-Measured on Apple M2 in Chrome at 2880x1800. Metal at rest redraws 30 times a second.
+| Message composer | 2 | 0.9 ms |
+| Money transfer | 5 | 1.1 ms |
+| Heating control | 7 | 1.5 ms |
+| Every control, three metals | 27 | 2.9 ms |
 
 Everything else is in [SKILL.md](skills/mercury/SKILL.md).
